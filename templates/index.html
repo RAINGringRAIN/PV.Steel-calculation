@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>光伏钢材计算器 - 简易版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .material-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 30px;
+            justify-content: center;
+        }
+        
+        .tab-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .tab-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+        
+        .tab-btn.active {
+            background: white;
+            color: #667eea;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeIn 0.5s;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .input-group label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .input-group input {
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .input-group .unit {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+        
+        .calculate-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            width: 100%;
+            font-weight: 600;
+        }
+        
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .result {
+            margin-top: 25px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 10px;
+            display: none;
+        }
+        
+        .result.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        .result-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 8px;
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        
+        .result-label {
+            font-weight: 500;
+            color: #555;
+        }
+        
+        .result-value {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 1.1em;
+        }
+        
+        .batch-section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px dashed #e0e0e0;
+        }
+        
+        .batch-item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            position: relative;
+        }
+        
+        .delete-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .add-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-right: 10px;
+            margin-top: 10px;
+        }
+        
+        .batch-calc-btn {
+            background: #17a2b8;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        .clear-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .input-grid {
+                grid-template-columns: 1fr;
+            }
+            .material-tabs {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏗️ 光伏钢材计算器</h1>
+            <p>C型材 | L型材 | 矩形管 | 抱箍 | 拉条 | 撑杆</p>
+        </div>
+        
+        <div class="material-tabs">
+            <button class="tab-btn active" onclick="switchTab('cshape')">📐 C型材</button>
+            <button class="tab-btn" onclick="switchTab('lshape')">📏 L型材</button>
+            <button class="tab-btn" onclick="switchTab('rect')">📦 矩形管</button>
+            <button class="tab-btn" onclick="switchTab('baogu')">⭕ 抱箍</button>
+            <button class="tab-btn" onclick="switchTab('latiao')">📎 拉条</button>
+            <button class="tab-btn" onclick="switchTab('chenggang')">🔧 撑杆</button>
+        </div>
+        
+        <!-- C型材 -->
+        <div id="cshape" class="tab-content active">
+            <h2>C型钢</h2>
+            <div class="input-grid">
+                <div class="input-group"><label>截面高度 (mm)</label><input type="number" id="c_h" placeholder="例: 90"><div class="unit">毫米</div></div>
+                <div class="input-group"><label>截面宽度 (mm)</label><input type="number" id="c_b" placeholder="例: 50"><div class="unit">毫米</div></div>
+                <div class="input-group"><label>卷边宽度 (mm)</label><input type="number" id="c_c" placeholder="例: 15"><div class="unit">毫米</div></div>
+                <div class="input-group"><label>厚度 (mm)</label><input type="number" id="c_t" placeholder="例: 2"><div class="unit">毫米</div></div>
+                <div class="input-group"><label>长度 (m)</label><input type="number" id="c_l" placeholder="例: 7.413"><div class="unit">米</div></div>
+                <div class="input-group"><label>数量 (件)</label><input type="number" id="c_num" placeholder="例: 10" value="1"><div class="unit">件</div></div>
+            </div>
+            <button class="calculate-btn" onclick="calculate('cshape')">🔢 计算</button> //决定了js里fetch地址
+            //calculate()里包含了fetch,而fetch连接后端
+            <div id="cshape_result" class="result"></div>
+            <div class="batch-section">
+                <button class="add-btn" onclick="addBatchItem('cshape')">+ 添加到批量</button>
+                <button class="batch-calc-btn" onclick="batchCalculate('cshape')">📊 批量计算</button>
+                <button class="clear-btn" onclick="clearBatch('cshape')">🗑️ 清空批量</button>
+                <div id="cshape_batch_result" class="result"></div>
+            </div>
+        </div>
+        
+        <!-- L型材 -->
+        <div id="lshape" class="tab-content">
+            <h2>L型钢</h2>
+            <div class="input-grid">
+                <div class="input-group"><label>长边 (mm)</label><input type="number" id="l_long" placeholder="例: 90"><div class="unit">毫米</div></div>
+                <div class="input-group"><label>短边 (mm)</label><input type="number" id="l_short" placeholder="例: 56"><div class="unit">毫米</div></div>
+                <div class="input-group"><label>厚度 (mm)</label><input type="number" id="l_t" placeholder="例: 5"><div class="unit">毫米</div></div>
+                <div class="input-group"><label>长度 (m)</label><input type="number" id="l_len" placeholder="例: 0.05"><div class="unit">米</div></div>
+                <div class="input-group"><label>数量 (件)</label><input type="number" id="l_num" placeholder="例: 16" value="1"><div class="unit">件</div></div>
+            </div>
+            <button class="calculate-btn" onclick="calculate('lshape')">🔢 计算</button>
+            <div id="lshape_result" class="result"></div>
+            <div class="batch-section">
+                <button class="add-btn" onclick="addBatchItem('lshape')">+ 添加到批量</button>
+                <button class="batch-calc-btn" onclick="batchCalculate('lshape')">📊 批量计算</button>
+                <button class="clear-btn" onclick="clearBatch('lshape')">🗑️ 清空批量</button>
+                <div id="lshape_batch_result" class="result"></div>
+            </div>
+        </div>
+        
+        <!-- 矩形管 -->
+        <div id="rect" class="tab-content">
+            <h2>矩形管</h2>
+            <div class="input-grid">
+                <div class="input-group"><label>长边宽 (mm)</label><input type="number" id="r_a" placeholder="例: 109"><div class="unit">毫米</div></div>
+                <div class="input-group"><label>短边宽 (mm)</label><input type="number" id="r_b" placeholder="例: 53"><div class="unit">毫米</div></div>
+                <div class="input-group"><label>厚度 (mm)</label><input type="number" id="r_t" placeholder="例: 3"><div class="unit">毫米</div></div>
+                <div class="input-group"><label>长度 (mm)</label><input type="number" id="r_len" placeholder="例: 350"><div class="unit">米</div></div>
+                <div class="input-group"><label>数量 (件)</label><input type="number" id="r_num" placeholder="例: 4" value="1"><div class="unit">件</div></div>
+            </div>
+            <button class="calculate-btn" onclick="calculate('rect')">🔢 计算</button>
+            <div id="rect_result" class="result"></div>
+            <div class="batch-section">
+                <button class="add-btn" onclick="addBatchItem('rect')">+ 添加到批量</button>
+                <button class="batch-calc-btn" onclick="batchCalculate('rect')">📊 批量计算</button>
+                <button class="clear-btn" onclick="clearBatch('rect')">🗑️ 清空批量</button>
+                <div id="rect_batch_result" class="result"></div>
+            </div>
+        </div>
+        
+        <!-- 抱箍 -->
+        <div id="baogu" class="tab-content">
+            <h2>抱箍</h2>
+            <div class="input-grid">
+                <div class="input-group"><label>长度 L (mm)</label><input type="number" id="bg_l" placeholder="例: 730"><div class="unit">毫米</div></div>
+                <div class="input-group"><label>宽度 D (mm)</label><input type="number" id="bg_w" placeholder="例: 80"><div class="unit">毫米</div></div>
+                <div class="input-group"><label>厚度 d (mm)</label><input type="number" id="bg_t" placeholder="例: 5"><div class="unit">毫米</div></div>
+                <div class="input-group"><label>管柱直径 R (mm)</label><input type="number" id="bg_r" placeholder="例: 300"><div class="unit">毫米</div></div>
+                <div class="input-group"><label>数量 (件)</label><input type="number" id="bg_num" placeholder="例: 8" value="1"><div class="unit">件</div></div>
+            </div>
+            <button class="calculate-btn" onclick="calculate('baogu')">🔢 计算</button>
+            <div id="baogu_result" class="result"></div>
+            <div class="batch-section">
+                <button class="add-btn" onclick="addBatchItem('baogu')">+ 添加到批量</button>
+                <button class="batch-calc-btn" onclick="batchCalculate('baogu')">📊 批量计算</button>
+                <button class="clear-btn" onclick="clearBatch('baogu')">🗑️ 清空批量</button>
+                <div id="baogu_batch_result" class="result"></div>
+            </div>
+        </div>
+        
+        <!-- 拉条 -->
+        <div id="latiao" class="tab-content">
+            <h2>拉条</h2>
+            <div class="input-grid">
+                <div class="input-group"><label>直径 (mm)</label><input type="number" id="lt_d" placeholder="例: 10"><div class="unit">毫米</div></div>
+                <div class="input-group"><label>长度 (m)</label><input type="number" id="lt_len" placeholder="例: 1.102"><div class="unit">米</div></div>
+                <div class="input-group"><label>数量 (件)</label><input type="number" id="lt_num" placeholder="例: 5" value="1"><div class="unit">件</div></div>
+            </div>
+            <button class="calculate-btn" onclick="calculate('latiao')">🔢 计算</button>
+            <div id="latiao_result" class="result"></div>
+            <div class="batch-section">
+                <button class="add-btn" onclick="addBatchItem('latiao')">+ 添加到批量</button>
+                <button class="batch-calc-btn" onclick="batchCalculate('latiao')">📊 批量计算</button>
+                <button class="clear-btn" onclick="clearBatch('latiao')">🗑️ 清空批量</button>
+                <div id="latiao_batch_result" class="result"></div>
+            </div>
+        </div>
+        
+        <!-- 撑杆 -->
+        <div id="chenggang" class="tab-content">
+            <h2>撑杆</h2>
+            <div class="input-grid">
+                <div class="input-group"><label>管径 (mm)</label><input type="number" id="cg_d" placeholder="例: 25"><div class="unit">毫米</div></div>
+                <div class="input-group"><label>壁厚 (mm)</label><input type="number" id="cg_t" placeholder="例: 1.6"><div class="unit">毫米</div></div>
+                <div class="input-group"><label>长度 (m)</label><input type="number" id="cg_len" placeholder="例: 1.4"><div class="unit">米</div></div>
+                <div class="input-group"><label>数量 (件)</label><input type="number" id="cg_num" placeholder="例: 10" value="1"><div class="unit">件</div></div>
+            </div>
+            <button class="calculate-btn" onclick="calculate('chenggang')">🔢 计算</button>
+            <div id="chenggang_result" class="result"></div>
+            <div class="batch-section">
+                <button class="add-btn" onclick="addBatchItem('chenggang')">+ 添加到批量</button>
+                <button class="batch-calc-btn" onclick="batchCalculate('chenggang')">📊 批量计算</button>
+                <button class="clear-btn" onclick="clearBatch('chenggang')">🗑️ 清空批量</button>
+                <div id="chenggang_batch_result" class="result"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 批量数据存储
+        let batchData = {cshape: [], lshape: [], rect: [], baogu: [], latiao: [], chenggang: []};
+        
+        // 切换标签页
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        // 获取输入值
+        function getVal(id) {
+            return parseFloat(document.getElementById(id).value) || 0;
+            //parseFloat将字符转为数字（“100”——100）
+            //document.getElementById(id)找到页面上id的输入框
+            //.value获取输入框里填的内容（字符串形式，比如“100”）
+        }
+        
+        // 单个计算
+        async function calculate(type) {
+            let data = {};
+            switch(type) {
+                case 'cshape':
+                    data = {h: getVal('c_h'), b: getVal('c_b'), c: getVal('c_c'), t: getVal('c_t'), l: getVal('c_l'), num: getVal('c_num')};
+                    break;
+                case 'lshape':
+                    data = {long: getVal('l_long'), short: getVal('l_short'), t: getVal('l_t'), len: getVal('l_len'), num: getVal('l_num')};
+                    break;
+                case 'rect':
+                    data = {a: getVal('r_a'), b: getVal('r_b'), t: getVal('r_t'), len: getVal('r_len'), num: getVal('r_num')};
+                    break;
+                case 'baogu':
+                    data = {l: getVal('bg_l'), w: getVal('bg_w'), t: getVal('bg_t'), r: getVal('bg_r'), num: getVal('bg_num')};
+                    break;
+                case 'latiao':
+                    data = {d: getVal('lt_d'), len: getVal('lt_len'), num: getVal('lt_num')};
+                    break;
+                case 'chenggang':
+                    data = {d: getVal('cg_d'), t: getVal('cg_t'), len: getVal('cg_len'), num: getVal('cg_num')};
+                    break;
+            }
+            
+            const response = await fetch('/calculate/' + type, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            });
+            const result = await response.json();
+            
+            if(result.success) {
+                let html = '<div class="result-title">📊 计算结果</div>';
+                if(result.unitWeight) html += '<div class="result-item"><span class="result-label">单位重量:</span><span class="result-value">' + result.unitWeight + ' kg/m</span></div>';
+                if(result.singleWeight) html += '<div class="result-item"><span class="result-label">单件重量:</span><span class="result-value">' + result.singleWeight + ' kg</span></div>';
+                html += '<div class="result-item"><span class="result-label">总重量:</span><span class="result-value">' + result.totalWeight + ' kg</span></div>';
+                html += '<div class="result-item"><span class="result-label">总成本(参考):</span><span class="result-value">¥' + result.totalCost + '</span></div>';
+                document.getElementById(type + '_result').innerHTML = html;
+                document.getElementById(type + '_result').classList.add('show');
+            } else {
+                alert('计算错误: ' + result.error);
+            }
+        }
+        
+        // 添加到批量
+        function addBatchItem(type) {
+            let data = {};
+            switch(type) {
+                case 'cshape':
+                    data = {h: getVal('c_h'), b: getVal('c_b'), c: getVal('c_c'), t: getVal('c_t'), l: getVal('c_l'), num: getVal('c_num'), name: 'C型钢'};
+                    break;
+                case 'lshape':
+                    data = {long: getVal('l_long'), short: getVal('l_short'), t: getVal('l_t'), len: getVal('l_len'), num: getVal('l_num'), name: 'L型钢'};
+                    break;
+                case 'rect':
+                    data = {a: getVal('r_a'), b: getVal('r_b'), t: getVal('r_t'), len: getVal('r_len'), num: getVal('r_num'), name: '矩形管'};
+                    break;
+                case 'baogu':
+                    data = {l: getVal('bg_l'), w: getVal('bg_w'), t: getVal('bg_t'), r: getVal('bg_r'), num: getVal('bg_num'), name: '抱箍'};
+                    break;
+                case 'latiao':
+                    data = {d: getVal('lt_d'), len: getVal('lt_len'), num: getVal('lt_num'), name: '拉条'};
+                    break;
+                case 'chenggang':
+                    data = {d: getVal('cg_d'), t: getVal('cg_t'), len: getVal('cg_len'), num: getVal('cg_num'), name: '撑杆'};
+                    break;
+            }
+            batchData[type].push(data);
+            alert('✅ 已添加！当前批量共 ' + batchData[type].length + ' 项');
+        }
+        
+        // 批量计算
+        async function batchCalculate(type) {
+            if(batchData[type].length === 0) {
+                alert('请先点击"添加到批量"添加数据');
+                return;
+            }
+            
+            const response = await fetch('/batch/' + type, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({items: batchData[type]})
+            });
+            const result = await response.json();
+            
+            if(result.success) {
+                let html = '<div class="result-title">📊 批量计算结果</div>';
+                result.results.forEach((item, idx) => {
+                    html += '<div class="result-item"><span class="result-label">项目' + (idx+1) + ':</span><span class="result-value">' + item.totalWeight + ' kg (¥' + item.totalCost + ')</span></div>';
+                });
+                html += '<div class="result-item" style="border-top:2px solid #667eea;margin-top:10px;padding-top:10px"><span class="result-label">📦 总计:</span><span class="result-value">' + result.grandTotal + ' kg</span></div>';
+                html += '<div class="result-item"><span class="result-label">💰 总成本:</span><span class="result-value">¥' + result.grandCost + '</span></div>';
+                document.getElementById(type + '_batch_result').innerHTML = html;
+                document.getElementById(type + '_batch_result').classList.add('show');
+            } else {
+                alert('批量计算错误: ' + result.error);
+            }
+        }
+        
+        // 清空批量
+        function clearBatch(type) {
+            batchData[type] = [];
+            document.getElementById(type + '_batch_result').innerHTML = '';
+            document.getElementById(type + '_batch_result').classList.remove('show');
+            alert('🗑️ 已清空批量列表');
+        }
+    </script>
+</body>
+</html>
